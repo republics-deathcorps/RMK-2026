@@ -42,13 +42,10 @@ public sealed partial class GunSystem
 
         _damageExamine.AddDamageExamine(args.Message, Damageable.ApplyUniversalAllModifiers(damageSpec), Loc.GetString("damage-projectile"));
 
-        // Goobstation - partial armor penetration
         var ap = GetProjectilePenetration(component.Prototype);
         if (ap == 0)
             return;
-
-        var abs = Math.Abs(ap);
-        args.Message.AddMarkupPermissive("\n" + Loc.GetString("armor-penetration", ("arg", ap/abs), ("abs", abs)));
+        args.Message.AddMarkupPermissive(Loc.GetString("rmk-armorpen", ("ap", ap)));
     }
 
     private DamageSpecifier? GetProjectileDamage(string proto)
@@ -110,7 +107,7 @@ public sealed partial class GunSystem
 
         var p = (ProjectileComponent) projectile.Component;
 
-        return p.IgnoreResistances ? 100 : (int)Math.Round(p.Damage.ArmorPenetration * 100);
+        return p.Damage.ArmorPenetration;
     }
     // Goobstation end
 }

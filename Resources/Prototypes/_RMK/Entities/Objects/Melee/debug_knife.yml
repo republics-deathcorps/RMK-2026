@@ -1,0 +1,30 @@
+- type: entity
+  name: debugknife
+  parent: BaseKnife
+  id: RMK_DebugKnife
+  description: Bang, killed in action.
+  components:
+  - type: Tag
+    tags:
+    - Knife
+    - KitchenKnife
+  - type: Sprite
+    sprite: Objects/Weapons/Melee/kitchen_knife.rsi
+    state: icon
+  - type: Item
+    sprite: Objects/Weapons/Melee/kitchen_knife.rsi
+  - type: GuideHelp
+    guides:
+    - Chef
+    - FoodRecipes
+  - type: EmbeddableProjectile # Goobstation
+    sound: /Audio/Weapons/star_hit.ogg
+    offset: -0.15,0.0
+  - type: LandAtCursor # Goobstation
+  - type: MeleeWeapon
+    animationRotation: -135 # WWDP
+    wideAnimationRotation: -135
+    damage:
+      types:
+        Slash: 10
+      armorPenetration: 30

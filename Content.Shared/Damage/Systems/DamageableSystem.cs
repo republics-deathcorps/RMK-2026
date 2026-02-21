@@ -518,8 +518,7 @@ namespace Content.Shared.Damage
                 if (damageable.DamageModifierSetId != null &&
                     _prototypeManager.TryIndex(damageable.DamageModifierSetId, out var modifierSet))
                 {
-                    damage = DamageSpecifier.ApplyModifierSet(damage,
-                        DamageSpecifier.PenetrateArmor(modifierSet, damage.ArmorPenetration)); // Goob edit
+                    damage = DamageSpecifier.ApplyModifierSet(damage, modifierSet); // Goob edit
                 }
 
                 if (TryComp(uid, out BodyPartComponent? bodyPart))

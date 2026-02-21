@@ -126,7 +126,6 @@ public sealed class PressureEfficiencyChangeSystem : EntitySystem
         if (!coverage.Contains(partType))
             return;
 
-        args.Args.Damage.ArmorPenetration += ent.Comp.ExtraPenetrationModifier;
     }
 
     private void ExamineHelper(double min, double max, double modifier, string localeKey, ref ExaminedEvent args)

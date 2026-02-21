@@ -22,8 +22,6 @@ public sealed partial class NinjutsuSneakAttackComponent : Component
     [DataField]
     public float AssassinateUnarmedModifier = 115f;
 
-    [DataField]
-    public float AssassinateArmorPierce = -2.5f;
 
     [DataField]
     public float TakedownSlowdownTime = 5f;

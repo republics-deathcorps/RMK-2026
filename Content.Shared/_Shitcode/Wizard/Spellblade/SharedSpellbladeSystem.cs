@@ -59,7 +59,7 @@ public abstract class SharedSpellbladeSystem : EntitySystem
     private void OnDamageModify(Entity<ShieldedComponent> ent, ref DamageModifyEvent args)
     {
         args.Damage = DamageSpecifier.ApplyModifierSet(args.Damage,
-            DamageSpecifier.PenetrateArmor(ent.Comp.Resistances, args.Damage.ArmorPenetration));
+            ent.Comp.Resistances);
     }
 
     private void OnBeforeStatusEffect(Entity<ShieldedComponent> ent, ref OldBeforeStatusEffectAddedEvent args)

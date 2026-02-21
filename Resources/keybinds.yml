@@ -182,7 +182,7 @@ binds:
   key: C
 - function: ToggleStanding
   type: State
-  key: R
+  key: I
 - function: ResistGrab
   type: State
   key: B
@@ -403,6 +403,9 @@ binds:
 - function: SmartEquipBack # Goobstation - Smart equip to back
   type: State # Goobstation - Smart equip to back
   key: F # Goobstation - Smart equip to back
+- function: Parry # RMK - Parry
+  type: State # RMK - Parry
+  key: R # RMK - Parry
 - function: OpenBackpack
   type: State
   key: V

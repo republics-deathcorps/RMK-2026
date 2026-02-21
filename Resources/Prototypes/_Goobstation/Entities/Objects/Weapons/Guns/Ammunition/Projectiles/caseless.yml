@@ -14,7 +14,6 @@
     damage:
       types:
         Piercing: 12
-      armorPenetration: 0.25 # It's "semi armor piercing" after all
   - type: ExplodeOnTrigger
   - type: Explosive
     explosionType: Default

@@ -1,6 +1,8 @@
 using Content.Shared._RMK.Damage;
 using Content.Shared.Body.Part;
+using Content.Shared.Dataset;
 using Robust.Shared.GameStates;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
 
 
@@ -47,7 +49,8 @@ public sealed partial class RMKArmorComponent : Component
     [DataField("coverage"), Access(Other = AccessPermissions.ReadExecute)]
     public List<BodyPartType> ArmorCoverage = new();
 
-
+    [DataField]
+    public ProtoId<LocalizedDatasetPrototype> Messages;
 }
 
 [Serializable, NetSerializable]

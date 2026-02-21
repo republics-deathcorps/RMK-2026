@@ -163,27 +163,6 @@ public abstract partial class SharedMartialArtsSystem
         if (total <= 0f)
             return;
 
-        // Assassinate
-
-        var isUnarmed = uid == ev.Weapon;
-        var damageType = isUnarmed ? "Blunt" : "Slash";
-        var modifier = isUnarmed ? sneakAttack.AssassinateUnarmedModifier : sneakAttack.AssassinateModifier;
-        var bonusDamage = new DamageSpecifier
-        {
-            DamageDict =
-            {
-                { damageType, modifier },
-            },
-            ArmorPenetration = sneakAttack.AssassinateArmorPierce,
-        };
-        _damageable.TryChangeDamage(target, bonusDamage, origin: uid, canMiss: false, targetPart: TargetBodyPart.Chest);
-
-        if (_netManager.IsClient)
-            return;
-
-        _audio.PlayPvs(isUnarmed ? sneakAttack.AssassinateSoundUnarmed : sneakAttack.AssassinateSoundArmed,
-            target);
-        ComboPopup(uid, target, sneakAttack.AssassinateComboName);
     }
 
     private void OnNinjutsuAttackPerformed(Entity<NinjutsuSneakAttackComponent> ent, ref AfterComboCheckEvent args)

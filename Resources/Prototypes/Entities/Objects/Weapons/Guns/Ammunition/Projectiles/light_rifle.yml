@@ -41,7 +41,6 @@
     damage:
       types:
         Piercing: 19
-      armorPenetration: 0.4 # Goobstation
 
 - type: entity
   id: BulletLightRiflePractice

@@ -189,6 +189,7 @@ namespace Content.Shared.Input
         public static readonly BoundKeyFunction ResetZoom = "ResetZoom";
         public static readonly BoundKeyFunction ToggleStanding = "ToggleStanding"; // WD EDIT
         public static readonly BoundKeyFunction ResistGrab = "ResistGrab"; // Goobstation - Grab Intent
+        public static readonly BoundKeyFunction Parry = "Parry"; // RMK - Parrying
 
         // Shitmed Change Start
         public static readonly BoundKeyFunction TargetHead = "TargetHead";

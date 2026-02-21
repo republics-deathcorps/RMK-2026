@@ -1,8 +1,15 @@
+using System.Linq;
 using Content.Shared._RMK.Damage;
+using Content.Shared.Body.Part;
 using Content.Shared.Body.Systems;
 using Content.Shared.Clothing.Components;
 using Content.Shared.Damage;
+using Content.Shared.Examine;
 using Content.Shared.Inventory;
+using Content.Shared.Rounding;
+using Content.Shared.Verbs;
+using Robust.Shared.Prototypes;
+using Robust.Shared.Utility;
 
 
 namespace Content.Shared._RMK.Armor;
@@ -14,11 +21,14 @@ namespace Content.Shared._RMK.Armor;
 public sealed class RMKArmorSystem : EntitySystem
 {
     [Dependency] private readonly SharedBodySystem _body = default!;
+    [Dependency] private readonly ExamineSystemShared _examine = default!;
+    [Dependency] private readonly IPrototypeManager _protos = default!;
     /// <inheritdoc/>
     public override void Initialize()
     {
         SubscribeLocalEvent<RMKArmorComponent, InventoryRelayedEvent<DamageModifyEvent>>(OnDamageModify);
         SubscribeLocalEvent<RMKArmorComponent, MapInitEvent>(OnInit);
+        SubscribeLocalEvent<RMKArmorComponent, GetVerbsEvent<ExamineVerb>>(OnExamine);
     }
 
     private void OnInit(EntityUid uid, RMKArmorComponent comp, ref MapInitEvent args)
@@ -27,20 +37,78 @@ public sealed class RMKArmorSystem : EntitySystem
             comp.ArmorHealth = comp.ArmorMaxHealth;
     }
 
+    private void OnExamine(EntityUid uid, RMKArmorComponent comp, GetVerbsEvent<ExamineVerb> args)
+    {
+        if (!comp.ProtectionSets.TieredReduction.Any())
+            return;
+
+        var examineMarkup = GetArmorExamine(comp);
+
+        _examine.AddDetailedExamineVerb(args, comp, examineMarkup,
+            Loc.GetString("armor-examinable-verb-text"), "/Textures/Interface/VerbIcons/dot.svg.192dpi.png",
+            Loc.GetString("armor-examinable-verb-message"));
+
+    }
+
+    private FormattedMessage GetArmorExamine(RMKArmorComponent comp)
+    {
+        var msg = new FormattedMessage();
+        var armorMaterial = Loc.GetString("armor-material-type-" + comp.ArmorMaterial.ToString().ToLower());
+        if (_protos.TryIndex(comp.Messages, out var proto) && proto.Values != null && proto.Values.Count != 0)
+        {
+            var percent = GetDamagePercent(comp);
+            var level = ContentHelpers.RoundToNearestLevels(percent, 1, proto.Values.Count - 1);
+            msg.AddMarkupOrThrow(Loc.GetString(proto.Values[level]));
+            msg.PushNewline();
+        }
+        msg.AddMarkupOrThrow(Loc.GetString("rmk-armor-examine", ("material", armorMaterial)));
+
+        var coverage = comp.ArmorCoverage;
+        var armorSets = comp.ProtectionSets;
+
+        foreach (var tieredArmor in armorSets.TieredReduction)
+        {
+            msg.PushNewline();
+            var armorType = Loc.GetString("armor-damage-type-" + tieredArmor.Key.ToLower());
+            var armorClass = Loc.GetString("armor-class-type-" + comp.ProtectionSets.TieredReduction[tieredArmor.Key].ToString().ToLower());
+            msg.AddMarkupOrThrow(Loc.GetString("armor-examine-output", ("class", armorClass), ("type", armorType)));
+        }
+
+        foreach (var coveragePart in coverage.Where(coveragePart => coveragePart != BodyPartType.Other))
+        {
+            msg.PushNewline();
+
+            var bodyPartType = Loc.GetString("armor-coverage-type-" + coveragePart.ToString().ToLower());
+            msg.AddMarkupOrThrow(Loc.GetString("rmk-armor-coverage-value", ("type", bodyPartType)));
+        }
+
+
+        return msg;
+
+    }
+
+    private float GetDamagePercent(RMKArmorComponent comp)
+    {
+
+        var damage = comp.ArmorHealth;
+        var threshold = comp.ArmorMaxHealth;
+
+        return (1 - (damage / threshold));
+    }
+
     private void OnDamageModify(EntityUid uid, RMKArmorComponent comp, InventoryRelayedEvent<DamageModifyEvent> args)
     {
 
-
         if (comp.ArmorHealth <= 0)
             return;
+        if (args.Args.Damage.GetTotal() <= 0)
+            return;
         var armorDamage = 0f;
-
 
 
         var damage = args.Args.Damage.DamageDict;
         var armorPen = args.Args.Damage.ArmorPenetration;
         var (partType, _) = _body.ConvertTargetBodyPart(args.Args.TargetPart);
-        Logger.Debug($"target part: {partType}");
 
         if (comp.ArmorCoverage.Contains(partType))
         {
@@ -96,10 +164,8 @@ public sealed class RMKArmorSystem : EntitySystem
 
                 }
 
-                armorDamage += (float) value * comp.ArmorDamageCoefficients[type];
+                armorDamage += ((float) value * comp.ArmorDamageCoefficients[type]) / 2;
                 damage[type] = Math.Max(0f, (float) value * reduction * comp.MaterialDamageCoefficients[comp.ArmorMaterial]);
-                Logger.Debug(
-                    $"Снизил дамаг {type}, умножив на {reduction}, выходящий урон - {damage[type]}, тип брони: {comp.ArmorMaterial}");
 
             }
 

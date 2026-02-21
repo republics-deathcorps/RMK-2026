@@ -32,7 +32,6 @@
         Slash: 10
         Piercing: 10
         Structural: 100
-      armorPenetration: 0.2
   - type: Physics
     bodyType: KinematicController
   - type: Fixtures

@@ -125,7 +125,7 @@ public abstract class SharedSecondSkinSystem : EntitySystem
             return;
 
         args.Damage = DamageSpecifier.ApplyModifierSet(args.Damage,
-            DamageSpecifier.PenetrateArmor(comp.Modifiers, args.Damage.ArmorPenetration));
+            comp.Modifiers);
     }
 
     private void OnActivate(Entity<SecondSkinHolderComponent> ent, ref ActionActivateSecondSkin args)
